@@ -27,6 +27,7 @@ Form (Svelte 5 runes)  →  codegen.ts (data → main.typ string)  →  Worker (
 ```
 
 **Templates** (`src/lib/templates/<name>/`) — each has a fixed public surface that consumers reach via `import * as template from "#lib/templates/<name>/index.ts"`:
+
 - `index.ts` — the only public exports (`templateId`, `label`, `storageKey`, `serialize`/`deserialize`, `buildCompileInputs`, `EMPTY_PROPS`/`SAMPLE_PROPS`, `TemplateProps` type).
 - `schema.ts` — `is*` predicates (`@core/unknownutil`); `TemplateProps = PredicateType<typeof isTemplateProps>` (single source, no parallel type+predicate).
 - `codegen.ts` — builds the `main.typ` string from data.
@@ -42,6 +43,7 @@ Adding a template touches: the submodule + the files above + `registry.ts` + a `
 **External binary assets** (`src/lib/typst/` + `scripts/`) — the compiler/renderer WASM and font are too large for Cloudflare's 25 MiB per-file limit, so they live in an R2 bucket and the worker fetches them at runtime. `scripts/external-assets.mjs` is the shared manifest (content-hashed filenames) consumed by both `vite.config.ts` (injects `__*_URL__` defines) and `scripts/upload-assets.mjs` (CI uploader), so referenced URLs and uploaded keys can't drift. In dev a Vite middleware serves the same files locally, so contributors need no R2 access. Adding an asset = manifest entry + `__*_URL__` define + `declare const`/use in `worker.ts`.
 
 **UI shell** —
+
 - `components/TemplateEditor.svelte` — generic, template-agnostic frame: 2-column form/preview, mobile tabs, debounced localStorage autosave, share-dialog + share-URL import detection.
 - `templates/state.svelte.ts` — `createTemplateState<T>` bundles the per-route lifecycle (load, decode share import, accept/cancel, reset). `.svelte.ts` is required for `$state`.
 - `components/forms/` — shared form primitives (re-exported via `forms/index.ts`). Per-template `sections/` compose these and live under `src/routes/`, never in `lib/`.
@@ -54,6 +56,7 @@ Adding a template touches: the submodule + the files above + `registry.ts` + a `
 User input becomes Typst source at compile time, and compiled output becomes rendered SVG — both are attack surfaces. Two layers contain them; preserve both.
 
 **1. Embedding strings into `.typ` — `src/lib/typst/escape.ts` is the only sanctioned path.** Classify every new field and pick the helper, or it becomes a compile-time code-execution vector or a UX leak:
+
 - `plainMarkupLit` — data-value fields (name, address, timeline entries…). Escapes _all_ markup-significant chars so a stray `== 見出し` in a name doesn't render as a heading.
 - `rawMarkupLit` — opt-in free-text fields whose form surface (`MarkupField`) promises Typst support. Emits `eval(…, mode: "markup")` — full markup incl. arbitrary compile-time code. **This is intended** for these fields; user input is opaque to the outer parser so it stays contained.
 - `stringLit` — Typst `"…"` literals (VFS paths like `写真: "/vfs/photo.png"`).
