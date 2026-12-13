@@ -5,7 +5,7 @@ node_modules
 .output
 .vercel
 .netlify
-.wrangler
+.cloudflare
 /.svelte-kit
 /build
 

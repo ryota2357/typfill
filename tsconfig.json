@@ -4,5 +4,5 @@
     "strict": true,
     "plugins": [{ "name": "typescript-svelte-plugin" }]
   },
-  "include": ["src", "scripts", "vite.config.ts"]
+  "include": ["src", "scripts", "vite.config.ts", "cloudflare.config.ts"]
 }

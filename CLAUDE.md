@@ -2,13 +2,13 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Typfill is a SvelteKit + Tailwind app that runs Typst (WASM, Web Worker) entirely in the browser to generate PDFs from form-driven templates (Japanese 履歴書 / 請求書). It ships as a fully static SPA on Cloudflare Pages — no server runtime.
+Typfill is a SvelteKit + Tailwind app that runs Typst (WASM, Web Worker) entirely in the browser to generate PDFs from form-driven templates (Japanese 履歴書 / 請求書). It ships as a fully static SPA on Cloudflare Workers (static assets) — no server runtime.
 
 ## Commands
 
 ```sh
 pnpm dev            # Vite dev server
-pnpm build          # production build → build/ (Cloudflare Pages, see wrangler.toml)
+pnpm build          # production build → build/ (deployed with `cf deploy ./build`, see cloudflare.config.ts)
 pnpm test           # vitest run, both projects; test:unit to watch; `pnpm vitest run <file>` for one
 pnpm typecheck      # svelte-check, NOT tsc
 pnpm check          # Biome lint+format check (read-only); check:write to fix
@@ -49,7 +49,7 @@ Adding a template touches: the submodule + the files above + `registry.ts` + a `
 - `components/forms/` — shared form primitives (re-exported via `forms/index.ts`). Per-template `sections/` compose these and live under `src/routes/`, never in `lib/`.
 - `typst/Preview.svelte` + `SandboxedSvg.svelte` — Preview orchestrates compile-debounce, diagnostics, PDF export; SandboxedSvg is the iframe boundary (see Security).
 
-**Routing** — `src/routes/+layout.ts` sets `ssr = false; prerender = true` once for all routes (worker/WASM imports are browser-only). `adapter-static` with `fallback: "404.html"` (+ `not_found_handling = "404-page"` in `wrangler.toml`) prerenders every route to a servable file and serves a real 404 for unknown paths.
+**Routing** — `src/routes/+layout.ts` sets `ssr = false; prerender = true` once for all routes (worker/WASM imports are browser-only). `adapter-static` with `fallback: "404.html"` (+ `notFoundHandling: "404-page"` in `cloudflare.config.ts`) prerenders every route to a servable file and serves a real 404 for unknown paths.
 
 ## Security boundary
 

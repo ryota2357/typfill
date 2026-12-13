@@ -9,7 +9,7 @@
 //   CLOUDFLARE_API_TOKEN  — token with R2 Storage:Edit on the account
 //   CLOUDFLARE_ACCOUNT_ID — account ID
 //
-// Wrangler picks up CLOUDFLARE_* automatically.
+// cf picks up CLOUDFLARE_* automatically.
 
 import { spawnSync } from "node:child_process";
 import { externalAssets } from "./external-assets.mjs";
@@ -22,22 +22,22 @@ if (!bucket) {
 
 let failed = false;
 for (const asset of Object.values(externalAssets)) {
-  const target = `${bucket}/${asset.filename}`;
-  console.log(`putting ${asset.key} -> ${target}`);
+  console.log(`putting ${asset.key} -> ${bucket}/${asset.filename}`);
   const result = spawnSync(
     "pnpm",
     [
       "exec",
-      "wrangler",
+      "cf",
       "r2",
-      "object",
+      "objects",
       "put",
-      target,
+      asset.filename,
+      "--bucket-name",
+      bucket,
       "--file",
       asset.absPath,
       "--content-type",
       asset.contentType,
-      "--remote",
     ],
     { stdio: "inherit" },
   );
