@@ -1,4 +1,4 @@
-# Typfill
+# <img src="./src/lib/assets/logo.svg" alt="" width="36" height="36" align="top"> Typfill
 
 [typfill.ryota2357.com](https://typfill.ryota2357.com)
 
