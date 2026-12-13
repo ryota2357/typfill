@@ -3,17 +3,19 @@
   import { listTemplates } from "#lib/templates/registry.ts";
 
   const templates = listTemplates();
+  const description =
+    "フォームを埋めるだけで Typst テンプレートから PDF を生成します。 入力内容はすべてブラウザ内で処理され、外部に送信されることはありません。";
 </script>
 
-<svelte:head><title>Typfill</title></svelte:head>
+<svelte:head>
+  <title>Typfill</title>
+  <meta name="description" content={description}>
+</svelte:head>
 
 <main class="mx-auto max-w-[560px] px-6 pt-16 pb-24">
   <header class="mb-14">
     <h1 class="mb-3 text-[28px] font-bold tracking-[-0.4px]">Typfill</h1>
-    <p class="text-[15px] text-pretty text-neutral-600">
-      フォームを埋めるだけで Typst テンプレートから PDF を生成します。
-      入力内容はすべてブラウザ内で処理され、外部に送信されることはありません。
-    </p>
+    <p class="text-[15px] text-pretty text-neutral-600">{description}</p>
   </header>
 
   <section class="mb-14">

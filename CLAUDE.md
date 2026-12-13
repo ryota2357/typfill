@@ -49,7 +49,7 @@ Adding a template touches: the submodule + the files above + `registry.ts` + a `
 - `components/forms/` — shared form primitives (re-exported via `forms/index.ts`). Per-template `sections/` compose these and live under `src/routes/`, never in `lib/`.
 - `typst/Preview.svelte` + `SandboxedSvg.svelte` — Preview orchestrates compile-debounce, diagnostics, PDF export; SandboxedSvg is the iframe boundary (see Security).
 
-**Routing** — `src/routes/+layout.ts` sets `ssr = false; prerender = true` once for all routes (worker/WASM imports are browser-only). `adapter-static` with `fallback: "404.html"` (+ `notFoundHandling: "404-page"` in `cloudflare.config.ts`) prerenders every route to a servable file and serves a real 404 for unknown paths.
+**Routing** — `src/routes/+layout.ts` sets `ssr = false; prerender = true` once for all routes: template routes restore form state from localStorage, so build-time HTML would hydrate mismatched. The top page (`src/routes/+page.ts`) opts back into `ssr = true` so its title/meta description land in the static HTML. `adapter-static` with `fallback: "404.html"` (+ `notFoundHandling: "404-page"` in `cloudflare.config.ts`) prerenders every route to a servable file and serves a real 404 for unknown paths.
 
 ## Security boundary
 
